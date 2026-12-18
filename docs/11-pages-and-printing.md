@@ -8,6 +8,7 @@ Previous: [Fonts and right-to-left text](10-fonts.md) · Next: [Photos and icons
 - [The page preview](#the-page-preview)
 - [Smart page breaks](#smart-page-breaks)
 - [Manual page breaks](#manual-page-breaks)
+- [Name and contact alignment](#name-and-contact-alignment)
 - [Colours](#colours)
 - [Page header and footer](#page-header-and-footer)
 - [Print preview and printing](#print-preview-and-printing)
@@ -54,6 +55,14 @@ To start a section on a new page, open the section and tick **Start on a new pag
 Set **Page setup → Page breaks** to **Manual** to turn the automatic rules off: pages then end only where you put a break. If a page is too full, the rest carries on to a new page at the last block that fits, and a note under that page suggests adding a break.
 
 A break on the first entry of a section is moved before the section heading, so the heading is never left behind.
+
+## Name and contact alignment
+
+**Page setup → Name and contact alignment** puts the name, headline and contact line on the **left**, in the **centre** or on the **right** of the page, in left-to-right and right-to-left resumes alike.
+
+- The choice is stored as _start_, _centre_ or _end_, so it follows the direction: a resume aligned to the right in RTL moves to the left if you switch it to LTR. The menu always names the side you will see.
+- A resume that never set it keeps the old behaviour: at the start, or centred under a centred photo. With a photo at the start or end, the text is aligned in the space beside the photo.
+- It applies to the preview, printing, every page export, **Word** and **InDesign**.
 
 ## Colours
 

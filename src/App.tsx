@@ -11,6 +11,7 @@ import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/Toaster';
 import { useHashRoute } from '@/hooks/useHashRoute';
+import { FOOTER_LINKS, LICENCE_ID } from '@/config/links';
 import { applyDocumentLocale, useT } from '@/i18n';
 import { useThemeEffect } from '@/lib/theme';
 import { useFontStore, useResumeStore } from '@/stores';
@@ -75,7 +76,7 @@ function LibraryView() {
       <ResumeLibrary />
       <SampleGallery />
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4 text-sm text-stone-500">
-        <p>{t('app.licence')}</p>
+        <AppCredits />
         <Button variant="danger-ghost" size="sm" onClick={() => setConfirmClear(true)}>
           {t('app.deleteAll')}
         </Button>
@@ -92,6 +93,57 @@ function LibraryView() {
         }}
       />
     </div>
+  );
+}
+
+/** "Made with love by …" and the project links, one line that wraps on narrow screens. */
+function AppCredits() {
+  const t = useT();
+  const links = [
+    { href: FOOTER_LINKS.source, label: t('app.source') },
+    { href: FOOTER_LINKS.docs, label: t('app.docs') },
+    { href: FOOTER_LINKS.story, label: t('app.story') },
+    { href: FOOTER_LINKS.org, label: 'Kanî Labs' },
+  ];
+  const link = 'font-semibold text-brand hover:underline';
+  const dot = (
+    <span aria-hidden="true" className="text-stone-400">
+      ·
+    </span>
+  );
+  return (
+    <nav aria-label={t('app.footerLinks')}>
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>
+          {t('app.madeWith')}{' '}
+          <span aria-hidden="true" className="text-red-600">
+            ♥
+          </span>
+          <span className="sr-only">{t('app.love')}</span> {t('app.by')}{' '}
+          <a className={link} href={FOOTER_LINKS.author} target="_blank" rel="noreferrer">
+            0xdolan
+          </a>
+        </span>
+        {links.map(({ href, label }) => (
+          <span key={href} className="flex items-center gap-x-2">
+            {dot}
+            <a className={link} href={href} target="_blank" rel="noreferrer">
+              {label}
+            </a>
+          </span>
+        ))}
+        {dot}
+        <a
+          className="hover:underline"
+          href={FOOTER_LINKS.licence}
+          target="_blank"
+          rel="noreferrer"
+          dir="ltr"
+        >
+          {LICENCE_ID}
+        </a>
+      </p>
+    </nav>
   );
 }
 

@@ -24,6 +24,7 @@ import {
 
 import { PAGE_BAND_FONT_SCALE, PAGE_BAND_TOKENS } from '@/config/layout';
 import { toDigits } from '@/lib/digits';
+import { headerAlignOf } from '@/lib/header-align';
 import { contentBoxMm, pageBoxMm } from '@/lib/page-geometry';
 import { isSafeUrl } from '@/lib/url';
 import type { PageBand, ResumeDocument, ResumeLayout, TextStyle } from '@/schema/resume';
@@ -518,9 +519,11 @@ export async function buildDocx(doc: ResumeDocument): Promise<Blob> {
       }),
     );
   }
+  const headerAlignment = BAND_ALIGN[headerAlignOf(layout, doc.photo?.align)];
   if (profile.fullName) {
     children.push(
       p({
+        alignment: headerAlignment,
         children: [
           text(profile.fullName, {
             bold: true,
@@ -534,6 +537,7 @@ export async function buildDocx(doc: ResumeDocument): Promise<Blob> {
   if (profile.headline) {
     children.push(
       p({
+        alignment: headerAlignment,
         children: [
           text(profile.headline, {
             color: accent,
@@ -560,7 +564,8 @@ export async function buildDocx(doc: ResumeDocument): Promise<Blob> {
     addContact(linkRun(profile.website.replace(/^https?:\/\//, ''), profile.website));
   for (const link of profile.links.filter((l) => l.url))
     addContact(linkRun(link.label || link.url, link.url));
-  if (contacts.length > 0) children.push(p({ spacing: { after: 120 }, children: contacts }));
+  if (contacts.length > 0)
+    children.push(p({ alignment: headerAlignment, spacing: { after: 120 }, children: contacts }));
   children.push(...blocksOf(profile.summaryHtml, ctx));
 
   // Sections.
