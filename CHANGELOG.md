@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
+- The app and website footers now credit the author and link to the source, docs, the story behind the name and Kanî Labs.
 - New website and README screenshots of the current interface, including Page setup.
 
 ## [1.1.0] - 2026-11-16

@@ -380,6 +380,32 @@ footer p:last-child {
   margin-inline-start: auto;
 }
 
+.credits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.credits a {
+  font-weight: 700;
+  color: var(--deq);
+  text-decoration: none;
+}
+
+.credits a:hover {
+  text-decoration: underline;
+}
+
+.credits a.licence {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.credits .heart {
+  color: #dc2626;
+}
+
 @media (max-width: 960px) {
   .hero,
   .languages {
