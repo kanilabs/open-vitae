@@ -115,6 +115,14 @@
             }
           ]
         },
+        "headerAlign": {
+          "type": "string",
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ]
+        },
         "showContactIcons": {
           "type": "boolean"
         },

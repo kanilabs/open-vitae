@@ -1,3 +1,4 @@
+import { headerAlignOf, physicalAlign } from '@/lib/header-align';
 import { isSafeUrl } from '@/lib/url';
 import type { ResumeDocument } from '@/schema/resume';
 
@@ -265,6 +266,11 @@ const styleRef = (kind: 'ParagraphStyle' | 'CharacterStyle', name: string) =>
 const NO_CHAR = 'CharacterStyle/$ID/[No character style]';
 
 /** The ICML file for a resume. */
+/** The paragraph styles that make up the name, headline and contact line. */
+const HEADER_STYLES: ReadonlySet<ParagraphStyle> = new Set(['Name', 'Headline', 'Contact']);
+
+const JUSTIFICATION = { left: 'LeftAlign', center: 'CenterAlign', right: 'RightAlign' } as const;
+
 export function buildIcml(doc: ResumeDocument): string {
   const { layout } = doc;
   const rtl = layout.direction === 'rtl';
@@ -273,6 +279,10 @@ export function buildIcml(doc: ResumeDocument): string {
   const direction = rtl
     ? ' ParagraphDirection="RightToLeftDirection" CharacterDirection="RightToLeftDirection"'
     : '';
+
+  // Physical sides: InDesign's alignment does not flip with the paragraph direction.
+  const headerJustification =
+    JUSTIFICATION[physicalAlign(headerAlignOf(layout, doc.photo?.align), layout.direction)];
 
   const paragraphStyle = (name: ParagraphStyle) => {
     const sizes: Partial<Record<ParagraphStyle, number>> = {
@@ -298,6 +308,7 @@ export function buildIcml(doc: ResumeDocument): string {
         ? 'Capitalization="AllCaps" SpaceBefore="12" SpaceAfter="4" RuleBelow="true" RuleBelowWeight="0.75" RuleBelowOffset="3"'
         : '',
       name === 'Entry title' ? 'SpaceBefore="6" KeepWithNext="2"' : '',
+      HEADER_STYLES.has(name) ? `Justification="${headerJustification}"` : '',
       list
         ? `BulletsAndNumberingListType="${list}" LeftIndent="${indent}" FirstLineIndent="-12"`
         : '',

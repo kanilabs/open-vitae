@@ -39,6 +39,15 @@ describe('docx export', () => {
     expect(document).not.toContain('<w:bidi/>');
   });
 
+  it('aligns the name, headline and contact line as the resume asks', async () => {
+    const doc = createResumeFromSample('tech', 'Tech');
+    const centred = { ...doc, layout: { ...doc.layout, headerAlign: 'center' as const } };
+    const { document } = await partsOf(await buildDocx(centred));
+    const paragraphs = document.split('<w:p>').slice(1, 4);
+    expect(paragraphs).toHaveLength(3);
+    for (const paragraph of paragraphs) expect(paragraph).toContain('<w:jc w:val="center"/>');
+  });
+
   it('writes right-to-left paragraphs for a Kurdish resume', async () => {
     const doc = createResumeFromSample('kurdish', 'Kurdish');
     const { document } = await partsOf(await buildDocx(doc));

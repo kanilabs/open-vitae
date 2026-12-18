@@ -31,6 +31,7 @@ describe('resume schema', () => {
       sectionTitleColor: '#000000',
       sectionRuleColor: '#cccccc',
       sectionRule: false,
+      headerAlign: 'center',
       summaryLimit: null,
       descriptionLimit: 800,
     };
