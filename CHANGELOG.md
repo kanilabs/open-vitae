@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Profile → Text style** sets the font, size, colour, alignment, bold and italic of the name, the headline and the contact line, each on its own. Unset choices keep the current look, so existing resumes don't change. The styles apply to the preview, printing, every page export and Word; InDesign gets everything except colours.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added

@@ -368,6 +368,20 @@
               "type": "number",
               "minimum": 4,
               "maximum": 96
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ]
+            },
+            "bold": {
+              "type": "boolean"
+            },
+            "italic": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -389,6 +403,55 @@
               "type": "number",
               "minimum": 4,
               "maximum": 96
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ]
+            },
+            "bold": {
+              "type": "boolean"
+            },
+            "italic": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "contactStyle": {
+          "type": "object",
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$"
+            },
+            "fontFamily": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[\\p{L}\\p{N} ._-]+$"
+            },
+            "fontSizePt": {
+              "type": "number",
+              "minimum": 4,
+              "maximum": 96
+            },
+            "align": {
+              "type": "string",
+              "enum": [
+                "start",
+                "center",
+                "end"
+              ]
+            },
+            "bold": {
+              "type": "boolean"
+            },
+            "italic": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { headerAlignOf, physicalAlign } from '@/lib/header-align';
+import { headerAlignOf, headerLineAlign, physicalAlign } from '@/lib/header-align';
 import { createBlankResume } from '@/lib/resume-factory';
 
 describe('headerAlignOf', () => {
@@ -23,5 +23,19 @@ describe('physicalAlign', () => {
     expect(physicalAlign('start', 'rtl')).toBe('right');
     expect(physicalAlign('end', 'rtl')).toBe('left');
     expect(physicalAlign('center', 'rtl')).toBe('center');
+  });
+});
+
+describe('headerLineAlign', () => {
+  it('follows the page alignment unless the line sets its own', () => {
+    const doc = createBlankResume('Test');
+    const centred = { ...doc, layout: { ...doc.layout, headerAlign: 'center' as const } };
+    expect(headerLineAlign(centred, 'name')).toBe('center');
+    const styled = {
+      ...centred,
+      profile: { ...centred.profile, contactStyle: { align: 'end' as const } },
+    };
+    expect(headerLineAlign(styled, 'contact')).toBe('end');
+    expect(headerLineAlign(styled, 'headline')).toBe('center');
   });
 });

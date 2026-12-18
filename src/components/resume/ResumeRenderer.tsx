@@ -7,7 +7,7 @@ import { fontStack } from '@/config/fonts';
 import { DEFAULT_ICON_COLOR, PHOTO_RADIUS, type HorizontalAlign } from '@/config/layout';
 import { applyDigits } from '@/lib/digits';
 import { isValidEmail } from '@/lib/field-validation';
-import { headerAlignOf } from '@/lib/header-align';
+import { headerAlignOf, headerLineAlign } from '@/lib/header-align';
 import { isSafeUrl, telUrl } from '@/lib/url';
 import { cn } from '@/lib/utils';
 import type {
@@ -15,6 +15,7 @@ import type {
   ResumeDocument,
   ResumeItem,
   ResumeSection,
+  HeaderTextStyle,
   TextStyle,
 } from '@/schema/resume';
 
@@ -26,6 +27,11 @@ function toCss(style: TextStyle | undefined): CSSProperties | undefined {
     fontFamily: style.fontFamily ? fontStack(style.fontFamily) : undefined,
     fontSize: style.fontSizePt ? `${style.fontSizePt}pt` : undefined,
   };
+}
+
+/** Weight and slant of a header line; absent bold or italic keeps the line's default. */
+function emphasisClass(style: HeaderTextStyle | undefined, defaultBold: boolean): string {
+  return cn((style?.bold ?? defaultBold) ? 'font-bold' : 'font-normal', style?.italic && 'italic');
 }
 
 function SafeLink({ href, children }: { readonly href: string; readonly children: ReactNode }) {
@@ -131,12 +137,15 @@ function ContactLine({
   }
 
   if (parts.length === 0) return null;
+  const style = doc.profile.contactStyle;
   return (
     <p
       className={cn(
         'mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.9em] text-stone-600',
+        emphasisClass(style, false),
         JUSTIFY[align],
       )}
+      style={toCss(style)}
     >
       {parts.map((part, i) => (
         <span key={i} className="inline-flex items-center gap-3">
@@ -352,19 +361,30 @@ export function ResumeRenderer({
             )}
           >
             {profile.fullName ? (
-              <h1 className="text-[2.2em] leading-tight font-bold" style={toCss(profile.nameStyle)}>
+              <h1
+                className={cn(
+                  'text-[2.2em] leading-tight',
+                  emphasisClass(profile.nameStyle, true),
+                  TEXT_ALIGN[headerLineAlign(doc, 'name')],
+                )}
+                style={toCss(profile.nameStyle)}
+              >
                 {profile.fullName}
               </h1>
             ) : null}
             {profile.headline ? (
               <p
-                className="mt-1 text-[1.1em]"
+                className={cn(
+                  'mt-1 text-[1.1em]',
+                  emphasisClass(profile.headlineStyle, false),
+                  TEXT_ALIGN[headerLineAlign(doc, 'headline')],
+                )}
                 style={{ color: layout.accentColor, ...toCss(profile.headlineStyle) }}
               >
                 {profile.headline}
               </p>
             ) : null}
-            <ContactLine doc={doc} align={headerAlign} />
+            <ContactLine doc={doc} align={headerLineAlign(doc, 'contact')} />
           </div>
         </header>
       ) : null}
