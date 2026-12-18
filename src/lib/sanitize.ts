@@ -117,6 +117,8 @@ export function sanitizeHtml(html: string): string {
     ALLOW_DATA_ATTR: false,
     RETURN_DOM_FRAGMENT: true,
   });
+  // Input DOMPurify cannot parse yields nothing rather than unsanitised text.
+  if (!fragment) return '';
   // Images whose source was blocked (remote or unsafe) are removed entirely,
   // so no broken-image icon or tracking placeholder is left behind.
   for (const image of fragment.querySelectorAll('img:not([src])')) image.remove();

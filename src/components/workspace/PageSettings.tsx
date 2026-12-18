@@ -10,9 +10,11 @@ import {
   DEFAULT_DESCRIPTION_LIMIT,
   DEFAULT_ICON_COLOR,
   DEFAULT_SUMMARY_LIMIT,
+  HORIZONTAL_ALIGNS,
   LIMITS,
   PAGE_BREAK_MODES,
   type ContactIconKind,
+  type HorizontalAlign,
   type PageBreakMode,
 } from '@/config/layout';
 import {
@@ -24,12 +26,15 @@ import {
 } from '@/config/page-sizes';
 import { PageBandFields } from '@/components/workspace/PageBandFields';
 import { isDigitSystem } from '@/lib/digits';
+import { headerAlignOf, physicalAlign } from '@/lib/header-align';
 import { clamp } from '@/lib/format';
 import type { ResumeLayout } from '@/schema/resume';
 import { useT, type MessageKey } from '@/i18n';
 
 interface PageSettingsProps {
   readonly layout: ResumeLayout;
+  /** Alignment of the photo, if there is one; a centred photo centres the header by default. */
+  readonly photoAlign?: HorizontalAlign;
   readonly onChange: (patch: Partial<ResumeLayout>) => void;
   /** BCP 47 tag of the resume content. */
   readonly language: string;
@@ -53,6 +58,16 @@ const CONTACT_LABELS: Record<ContactIconKind, MessageKey> = {
   location: 'page.iconLocation',
   website: 'page.iconWebsite',
 };
+
+const SIDE_LABELS: Record<'left' | 'center' | 'right', MessageKey> = {
+  left: 'page.alignLeft',
+  center: 'tb.centre',
+  right: 'page.alignRight',
+};
+
+function isHorizontalAlign(value: string): value is HorizontalAlign {
+  return (HORIZONTAL_ALIGNS as readonly string[]).includes(value);
+}
 
 function isPageBreakMode(value: string): value is PageBreakMode {
   return (PAGE_BREAK_MODES as readonly string[]).includes(value);
@@ -121,7 +136,13 @@ function LimitField({ id, label, value, fallback, onChange }: LimitFieldProps) {
   );
 }
 
-export function PageSettings({ layout, onChange, language, onLanguageChange }: PageSettingsProps) {
+export function PageSettings({
+  layout,
+  photoAlign,
+  onChange,
+  language,
+  onLanguageChange,
+}: PageSettingsProps) {
   const t = useT();
   const id = useId();
   const known = findResumeLanguage(language);
@@ -330,6 +351,20 @@ export function PageSettings({ layout, onChange, language, onLanguageChange }: P
             { value: 'arab', label: t('page.digitsArab') },
             { value: 'arabext', label: t('page.digitsArabext') },
           ]}
+        />
+      </Field>
+
+      <Field label={t('page.headerAlign')} htmlFor={`${id}-header-align`}>
+        <Select
+          id={`${id}-header-align`}
+          value={headerAlignOf(layout, photoAlign)}
+          onValueChange={(value) => isHorizontalAlign(value) && onChange({ headerAlign: value })}
+          // Listed left to right whatever the direction; start and end are stored.
+          items={(['left', 'center', 'right'] as const).map((side) => {
+            const align =
+              HORIZONTAL_ALIGNS.find((a) => physicalAlign(a, layout.direction) === side) ?? 'start';
+            return { value: align, label: t(SIDE_LABELS[side]) };
+          })}
         />
       </Field>
 

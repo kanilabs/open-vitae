@@ -4,9 +4,10 @@ import { ResumeIcon } from '@/components/icons/ResumeIcon';
 import { SafeHtml } from '@/components/SafeHtml';
 import { CONTACT_ICONS } from '@/config/icon-sets';
 import { fontStack } from '@/config/fonts';
-import { DEFAULT_ICON_COLOR, PHOTO_RADIUS } from '@/config/layout';
+import { DEFAULT_ICON_COLOR, PHOTO_RADIUS, type HorizontalAlign } from '@/config/layout';
 import { applyDigits } from '@/lib/digits';
 import { isValidEmail } from '@/lib/field-validation';
+import { headerAlignOf } from '@/lib/header-align';
 import { isSafeUrl, telUrl } from '@/lib/url';
 import { cn } from '@/lib/utils';
 import type {
@@ -46,12 +47,24 @@ function displayUrl(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
 
+const TEXT_ALIGN: Readonly<Record<HorizontalAlign, string>> = {
+  start: 'text-start',
+  center: 'text-center',
+  end: 'text-end',
+};
+
+const JUSTIFY: Readonly<Record<HorizontalAlign, string>> = {
+  start: 'justify-start',
+  center: 'justify-center',
+  end: 'justify-end',
+};
+
 function ContactLine({
   doc,
-  centred = false,
+  align,
 }: {
   readonly doc: ResumeDocument;
-  readonly centred?: boolean;
+  readonly align: HorizontalAlign;
 }) {
   const { email, phone, location, website, links } = doc.profile;
   const withIcons = doc.layout.showContactIcons === true;
@@ -122,7 +135,7 @@ function ContactLine({
     <p
       className={cn(
         'mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.9em] text-stone-600',
-        centred && 'justify-center',
+        JUSTIFY[align],
       )}
     >
       {parts.map((part, i) => (
@@ -296,6 +309,7 @@ export function ResumeRenderer({
     [pageKey],
   );
   const showHeader = !filter || filter.keys.has('header');
+  const headerAlign = headerAlignOf(layout, doc.photo?.align);
 
   return (
     <article
@@ -330,7 +344,13 @@ export function ResumeRenderer({
               }}
             />
           ) : null}
-          <div className={cn('min-w-0', doc.photo?.align !== 'center' && doc.photo && 'flex-1')}>
+          <div
+            className={cn(
+              'min-w-0',
+              TEXT_ALIGN[headerAlign],
+              doc.photo?.align === 'center' ? 'self-stretch' : doc.photo && 'flex-1',
+            )}
+          >
             {profile.fullName ? (
               <h1 className="text-[2.2em] leading-tight font-bold" style={toCss(profile.nameStyle)}>
                 {profile.fullName}
@@ -344,7 +364,7 @@ export function ResumeRenderer({
                 {profile.headline}
               </p>
             ) : null}
-            <ContactLine doc={doc} centred={doc.photo?.align === 'center'} />
+            <ContactLine doc={doc} align={headerAlign} />
           </div>
         </header>
       ) : null}

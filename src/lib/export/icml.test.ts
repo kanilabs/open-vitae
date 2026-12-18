@@ -58,4 +58,21 @@ describe('ICML export', () => {
     expect(xml).toContain('A &amp; B &lt;c&gt;');
     expect(xml).toContain('ئاوات کەریم');
   });
+
+  it('aligns the name, headline and contact line on the physical side', () => {
+    const doc = createResumeFromSample('tech', 'Tech');
+    const justification = (xml: string, style: string) =>
+      new RegExp(`Self="ParagraphStyle/${style}"[^>]*Justification="(\\w+)"`).exec(xml)?.[1];
+    const ltrEnd = buildIcml({ ...doc, layout: { ...doc.layout, headerAlign: 'end' } });
+    expect(justification(ltrEnd, 'Name')).toBe('RightAlign');
+    expect(justification(ltrEnd, 'Contact')).toBe('RightAlign');
+    const rtlEnd = buildIcml({
+      ...doc,
+      layout: { ...doc.layout, direction: 'rtl', headerAlign: 'end' },
+    });
+    expect(justification(rtlEnd, 'Headline')).toBe('LeftAlign');
+    const centre = buildIcml({ ...doc, layout: { ...doc.layout, headerAlign: 'center' } });
+    expect(justification(centre, 'Name')).toBe('CenterAlign');
+    expect(justification(centre, 'Body')).toBeUndefined();
+  });
 });

@@ -37,6 +37,7 @@ A free, open-source resume builder. No account, no server, no tracking. Built fo
 - **Arrange freely.** Drag sections and entries with a mouse, finger or the keyboard.
 - **Real bidirectional text.** Persian, Arabic, Kurdish, Urdu and Hebrew sit next to English correctly.
 - **Print-accurate pages.** A4 by default, plus Letter, A3, A5, B5, Legal, Tabloid and Executive.
+- **Your layout.** Put the name and contact line on the left, centre or right, in any direction, and set colours, icons and page headers and footers.
 - **Open formats.** Export to PDF, Word, InDesign (ICML), PNG, JPG and SVG; import and export JSON, CSV, Excel and Markdown; templates to fill in.
 - **Your language.** Use the app in English, فارسی, العربية or کوردی; write resumes in any language and calendar.
 - **Installable.** Works offline as a progressive web app, and asks before updating.

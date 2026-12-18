@@ -179,6 +179,11 @@ export const layoutSchema = z.object({
   indentCh: range(LIMITS.indentCh),
   /** Deepest list or indent level allowed; null means unlimited. */
   maxDepth: z.number().int().min(LIMITS.maxDepth.min).max(LIMITS.maxDepth.max).nullable(),
+  /**
+   * Alignment of the name, headline and contact line; start and end follow the
+   * direction. Optional; absent means start, or centre under a centred photo.
+   */
+  headerAlign: z.enum(HORIZONTAL_ALIGNS).optional(),
   /** Show small icons before the email, phone, location and links. Optional; off when absent. */
   showContactIcons: z.boolean().optional(),
   /** Digits the resume is drawn with; absent means "as typed". Links, email and phone are never changed. */

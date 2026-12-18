@@ -131,6 +131,7 @@ export function EditorView({ doc }: { readonly doc: ResumeDocument }) {
               />
               <PageSettings
                 layout={doc.layout}
+                photoAlign={doc.photo?.align}
                 onChange={updateLayout}
                 language={doc.language}
                 onLanguageChange={(language) => updateActive((d) => setLanguage(d, language))}

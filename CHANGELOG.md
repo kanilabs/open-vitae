@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- **Page setup → Name and contact alignment** puts the name, headline and contact line on the left, in the centre or on the right, for left-to-right and right-to-left resumes. It shows in the preview, printing and every export, including Word and InDesign. Existing resumes look the same until you change it.
+
+### Security
+
+- Updated DOMPurify, the library that cleans rich text, to 3.5.1 for a high-severity advisory, and build tools that had a critical advisory.
+
+### Changed
+
+- The app and website footers now credit the author and link to the source, docs, the story behind the name and Kanî Labs.
+- New website and README screenshots of the current interface, including Page setup.
+
 ## [1.1.0] - 2026-11-16
 
 ### Added
