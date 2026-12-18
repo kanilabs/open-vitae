@@ -69,6 +69,8 @@ A break on the first entry of a section is moved before the section heading, so 
 
 **Profile → Text style: name, headline and contact details** styles each of the three lines on its own: **font**, **size** in points, **colour**, **alignment**, **bold** and **italic**.
 
+<img src="../site/images/header-styles.webp" alt="Text style for the name, headline and contact line, with the name in a serif font and all three lines centred" width="860">
+
 - Anything left unset keeps the default look: the page font, sizes that follow **Text size**, the accent colour for the headline, a bold name, and the alignment from **Page setup**. **Reset to default** clears a line.
 - A line's own alignment overrides **Name and contact alignment** for that line only, so you can, for example, centre the name and keep the contact line at the start.
 - The contact colour applies to the email, phone, location, website and links; the dots between them stay grey.
