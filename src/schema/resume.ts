@@ -59,6 +59,17 @@ export const textStyleSchema = z.object({
   fontSizePt: range(LIMITS.styleFontSizePt).optional(),
 });
 
+/**
+ * Style of one header line (name, headline or contact details): the text style
+ * plus alignment, bold and italic. Every field is optional; absent means the
+ * default look, and an absent align follows layout.headerAlign.
+ */
+export const headerTextStyleSchema = textStyleSchema.extend({
+  align: z.enum(HORIZONTAL_ALIGNS).optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+});
+
 export const iconRefSchema = z.object({
   /** Icon set: a react-icons pack such as "lu" (Lucide), "fa6" or "si". See src/config/icon-sets.ts. */
   set: z.string().regex(/^[a-z0-9-]{1,32}$/, 'Invalid icon set'),
@@ -114,8 +125,10 @@ export const profileSchema = z.object({
   website: urlTextSchema,
   links: z.array(profileLinkSchema).max(LIMITS.links),
   summaryHtml: htmlSchema,
-  nameStyle: textStyleSchema.optional(),
-  headlineStyle: textStyleSchema.optional(),
+  nameStyle: headerTextStyleSchema.optional(),
+  headlineStyle: headerTextStyleSchema.optional(),
+  /** Style of the contact line: email, phone, location, website and links. */
+  contactStyle: headerTextStyleSchema.optional(),
 });
 
 const imageDataUrlSchema = z
@@ -252,6 +265,7 @@ export const resumeSchema = z
   }, 'The resume contains duplicate ids');
 
 export type TextStyle = z.infer<typeof textStyleSchema>;
+export type HeaderTextStyle = z.infer<typeof headerTextStyleSchema>;
 export type IconRef = z.infer<typeof iconRefSchema>;
 export type ResumeItem = z.infer<typeof resumeItemSchema>;
 export type ResumeSection = z.infer<typeof resumeSectionSchema>;

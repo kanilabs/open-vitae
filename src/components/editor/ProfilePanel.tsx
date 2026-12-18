@@ -12,6 +12,7 @@ import { IconPicker } from '@/components/icons/IconPicker';
 import { PhotoField } from '@/components/photo/PhotoField';
 import { RichTextField } from '@/components/rich-text/RichTextField';
 import { errorText, useT, type MessageKey } from '@/i18n';
+import { HeaderTextStyles } from './HeaderTextStyles';
 import { PanelHeading } from './PanelHeading';
 
 type ProfileTextField = 'fullName' | 'headline' | 'email' | 'phone' | 'location' | 'website';
@@ -69,6 +70,8 @@ export function ProfilePanel({ doc }: { readonly doc: ResumeDocument }) {
           />
         ))}
       </div>
+
+      <HeaderTextStyles doc={doc} />
 
       <PhotoField doc={doc} />
 

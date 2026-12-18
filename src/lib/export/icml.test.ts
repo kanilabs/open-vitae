@@ -75,4 +75,26 @@ describe('ICML export', () => {
     expect(justification(centre, 'Name')).toBe('CenterAlign');
     expect(justification(centre, 'Body')).toBeUndefined();
   });
+
+  it('applies each header line its own font, size, weight and alignment', () => {
+    const doc = createResumeFromSample('tech', 'Tech');
+    const xml = buildIcml({
+      ...doc,
+      profile: {
+        ...doc.profile,
+        headlineStyle: { bold: true, italic: true, fontSizePt: 15, align: 'end' },
+        contactStyle: { fontFamily: 'Lora' },
+      },
+    });
+    const styleOf = (name: string) =>
+      new RegExp(
+        `<ParagraphStyle Self="ParagraphStyle/${name}"[^>]*>[\\s\\S]*?</ParagraphStyle>`,
+      ).exec(xml)?.[0] ?? '';
+    const headline = styleOf('Headline');
+    expect(headline).toContain('Justification="RightAlign"');
+    expect(headline).toContain('PointSize="15.0"');
+    expect(headline).toContain('FontStyle="Bold Italic"');
+    expect(styleOf('Contact')).toContain('Lora');
+    expect(styleOf('Quote')).toContain('FontStyle="Italic"');
+  });
 });

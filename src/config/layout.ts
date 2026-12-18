@@ -46,6 +46,25 @@ export const DEFAULT_DESCRIPTION_LIMIT = 500;
 /** Colour of every icon on the page unless the resume or the icon sets another. */
 export const DEFAULT_ICON_COLOR = '#000000';
 
+/** The three lines at the top of the page that can be styled one by one. */
+export const HEADER_LINES = ['name', 'headline', 'contact'] as const;
+export type HeaderLine = (typeof HEADER_LINES)[number];
+
+/**
+ * How each header line looks when the resume sets nothing: size relative to
+ * the page text size, weight and colour. A colour of null means the accent colour.
+ */
+export const HEADER_LINE_DEFAULTS: Readonly<
+  Record<
+    HeaderLine,
+    { readonly sizeEm: number; readonly bold: boolean; readonly color: string | null }
+  >
+> = {
+  name: { sizeEm: 2.2, bold: true, color: '#1c1917' },
+  headline: { sizeEm: 1.1, bold: false, color: null },
+  contact: { sizeEm: 0.9, bold: false, color: '#57534e' },
+};
+
 /** The fixed contact icons, each of which can have its own colour. */
 export const CONTACT_ICON_KINDS = ['email', 'phone', 'location', 'website'] as const;
 export type ContactIconKind = (typeof CONTACT_ICON_KINDS)[number];

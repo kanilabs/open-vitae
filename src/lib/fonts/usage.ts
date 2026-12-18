@@ -37,6 +37,7 @@ export function fontsUsedBy(doc: ResumeDocument): string[] {
 
   addStyle(doc.profile.nameStyle);
   addStyle(doc.profile.headlineStyle);
+  addStyle(doc.profile.contactStyle);
   addHtml(doc.profile.summaryHtml);
   for (const section of doc.sections) {
     addStyle(section.titleStyle);

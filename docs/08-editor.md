@@ -46,7 +46,7 @@ Each entry row also has a page-break button to start that entry on a new page; a
 ## The navigator
 
 - **Page setup:** paper size, orientation, direction, language, font, page breaks, margin, text size, line height, indent, nesting levels, digits, name and contact alignment, colours, icons, length limits, page header and footer, and fonts.
-- **Profile:** name, headline, contact details, links and summary.
+- **Profile:** name, headline, contact details, links and summary, and the font, size, colour, alignment, bold and italic of the name, headline and contact line.
 - **Sections**, in page order. Each row has a drag handle, the title, the number of entries, and an eye button to show or hide the section on the page without deleting it.
 - **Add section:** experience, education, skills, projects, certifications, languages, awards, publications, volunteering, references, interests or a custom section. New sections get a title in the resume's language.
 - **Version history:** every saved version (see [Data and storage](07-data-and-storage.md#version-history)).

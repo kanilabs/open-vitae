@@ -1,4 +1,5 @@
-import { headerAlignOf, physicalAlign } from '@/lib/header-align';
+import { HEADER_LINE_DEFAULTS, type HeaderLine } from '@/config/layout';
+import { headerLineAlign, headerLineStyle, physicalAlign } from '@/lib/header-align';
 import { isSafeUrl } from '@/lib/url';
 import type { ResumeDocument } from '@/schema/resume';
 
@@ -267,7 +268,17 @@ const NO_CHAR = 'CharacterStyle/$ID/[No character style]';
 
 /** The ICML file for a resume. */
 /** The paragraph styles that make up the name, headline and contact line. */
-const HEADER_STYLES: ReadonlySet<ParagraphStyle> = new Set(['Name', 'Headline', 'Contact']);
+const HEADER_STYLES: ReadonlyMap<ParagraphStyle, HeaderLine> = new Map([
+  ['Name', 'name'],
+  ['Headline', 'headline'],
+  ['Contact', 'contact'],
+]);
+
+function fontStyleOf(bold: boolean, italic: boolean): string {
+  if (bold && italic) return 'FontStyle="Bold Italic"';
+  if (bold) return 'FontStyle="Bold"';
+  return italic ? 'FontStyle="Italic"' : '';
+}
 
 const JUSTIFICATION = { left: 'LeftAlign', center: 'CenterAlign', right: 'RightAlign' } as const;
 
@@ -281,8 +292,8 @@ export function buildIcml(doc: ResumeDocument): string {
     : '';
 
   // Physical sides: InDesign's alignment does not flip with the paragraph direction.
-  const headerJustification =
-    JUSTIFICATION[physicalAlign(headerAlignOf(layout, doc.photo?.align), layout.direction)];
+  const justification = (line: HeaderLine) =>
+    JUSTIFICATION[physicalAlign(headerLineAlign(doc, line), layout.direction)];
 
   const paragraphStyle = (name: ParagraphStyle) => {
     const sizes: Partial<Record<ParagraphStyle, number>> = {
@@ -293,7 +304,15 @@ export function buildIcml(doc: ResumeDocument): string {
       'Entry details': base * 0.9,
       Code: base * 0.9,
     };
-    const bold = ['Name', 'Section title', 'Entry title', 'Heading'].includes(name);
+    const line = HEADER_STYLES.get(name);
+    const lineStyle = line ? headerLineStyle(doc, line) : undefined;
+    const bold = line
+      ? (lineStyle?.bold ?? HEADER_LINE_DEFAULTS[line].bold)
+      : ['Name', 'Section title', 'Entry title', 'Heading'].includes(name);
+    const italic = name === 'Quote' || lineStyle?.italic === true;
+    const pointSize = lineStyle?.fontSizePt ?? sizes[name] ?? base;
+    // A size the user chose sets its own line spacing, so a wrapped line never overlaps.
+    const leading = (lineStyle?.fontSizePt ?? base) * layout.lineHeight;
     const level = /\s(\d)$/.exec(name)?.[1];
     const list = name.startsWith('Bullet')
       ? 'BulletList'
@@ -302,22 +321,22 @@ export function buildIcml(doc: ResumeDocument): string {
         : null;
     const indent = level ? Number(level) * 12 : 0;
     const extras = [
-      `PointSize="${(sizes[name] ?? base).toFixed(1)}"`,
-      bold ? 'FontStyle="Bold"' : '',
+      `PointSize="${pointSize.toFixed(1)}"`,
+      fontStyleOf(bold, italic),
       name === 'Section title'
         ? 'Capitalization="AllCaps" SpaceBefore="12" SpaceAfter="4" RuleBelow="true" RuleBelowWeight="0.75" RuleBelowOffset="3"'
         : '',
       name === 'Entry title' ? 'SpaceBefore="6" KeepWithNext="2"' : '',
-      HEADER_STYLES.has(name) ? `Justification="${headerJustification}"` : '',
+      line ? `Justification="${justification(line)}"` : '',
       list
         ? `BulletsAndNumberingListType="${list}" LeftIndent="${indent}" FirstLineIndent="-12"`
         : '',
-      name === 'Quote' ? 'LeftIndent="12" FontStyle="Italic"' : '',
+      name === 'Quote' ? 'LeftIndent="12"' : '',
     ]
       .filter(Boolean)
       .join(' ');
-    const fontName = name === 'Code' ? 'Courier New' : layout.fontFamily;
-    return `<ParagraphStyle Self="${styleRef('ParagraphStyle', name)}" Name="${esc(name)}" ${extras}${direction}><Properties><BasedOn type="string">$ID/NormalParagraphStyle</BasedOn><AppliedFont type="string">${esc(fontName)}</AppliedFont><Leading type="unit">${(base * layout.lineHeight).toFixed(1)}</Leading></Properties></ParagraphStyle>`;
+    const fontName = name === 'Code' ? 'Courier New' : (lineStyle?.fontFamily ?? layout.fontFamily);
+    return `<ParagraphStyle Self="${styleRef('ParagraphStyle', name)}" Name="${esc(name)}" ${extras}${direction}><Properties><BasedOn type="string">$ID/NormalParagraphStyle</BasedOn><AppliedFont type="string">${esc(fontName)}</AppliedFont><Leading type="unit">${leading.toFixed(1)}</Leading></Properties></ParagraphStyle>`;
   };
 
   const characterStyle = (name: CharacterStyle) => {

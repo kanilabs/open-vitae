@@ -22,12 +22,23 @@ import {
   type ParagraphChild,
 } from 'docx';
 
-import { PAGE_BAND_FONT_SCALE, PAGE_BAND_TOKENS } from '@/config/layout';
+import {
+  HEADER_LINE_DEFAULTS,
+  PAGE_BAND_FONT_SCALE,
+  PAGE_BAND_TOKENS,
+  type HeaderLine,
+} from '@/config/layout';
 import { toDigits } from '@/lib/digits';
-import { headerAlignOf } from '@/lib/header-align';
+import { headerLineAlign } from '@/lib/header-align';
 import { contentBoxMm, pageBoxMm } from '@/lib/page-geometry';
 import { isSafeUrl } from '@/lib/url';
-import type { PageBand, ResumeDocument, ResumeLayout, TextStyle } from '@/schema/resume';
+import type {
+  HeaderTextStyle,
+  PageBand,
+  ResumeDocument,
+  ResumeLayout,
+  TextStyle,
+} from '@/schema/resume';
 
 /**
  * Word (.docx) export with the docx library, built from the resume itself
@@ -134,6 +145,15 @@ function styleRun(style: TextStyle | undefined): Partial<IRunOptions> {
     ...(style.color ? { color: hex(style.color) } : {}),
     ...(style.fontFamily ? { font: style.fontFamily } : {}),
     ...(style.fontSizePt ? { size: Math.round(style.fontSizePt * 2) } : {}),
+  };
+}
+
+/** A header line's style as Word run options, over the line's default weight. */
+function headerRun(style: HeaderTextStyle | undefined, defaultBold: boolean): Partial<IRunOptions> {
+  return {
+    bold: style?.bold ?? defaultBold,
+    ...(style?.italic ? { italics: true } : {}),
+    ...styleRun(style),
   };
 }
 
@@ -519,16 +539,17 @@ export async function buildDocx(doc: ResumeDocument): Promise<Blob> {
       }),
     );
   }
-  const headerAlignment = BAND_ALIGN[headerAlignOf(layout, doc.photo?.align)];
+  const lineAlignment = (line: HeaderLine) => BAND_ALIGN[headerLineAlign(doc, line)];
+  const sizeOf = (line: HeaderLine) =>
+    Math.round(layout.baseFontSizePt * HEADER_LINE_DEFAULTS[line].sizeEm * 2);
   if (profile.fullName) {
     children.push(
       p({
-        alignment: headerAlignment,
+        alignment: lineAlignment('name'),
         children: [
           text(profile.fullName, {
-            bold: true,
-            size: Math.round(layout.baseFontSizePt * 2.2 * 2),
-            ...styleRun(profile.nameStyle),
+            size: sizeOf('name'),
+            ...headerRun(profile.nameStyle, HEADER_LINE_DEFAULTS.name.bold),
           }),
         ],
       }),
@@ -537,35 +558,46 @@ export async function buildDocx(doc: ResumeDocument): Promise<Blob> {
   if (profile.headline) {
     children.push(
       p({
-        alignment: headerAlignment,
+        alignment: lineAlignment('headline'),
         children: [
           text(profile.headline, {
             color: accent,
-            size: Math.round(layout.baseFontSizePt * 1.1 * 2),
-            ...styleRun(profile.headlineStyle),
+            size: sizeOf('headline'),
+            ...headerRun(profile.headlineStyle, HEADER_LINE_DEFAULTS.headline.bold),
           }),
         ],
       }),
     );
   }
   const contacts: ParagraphChild[] = [];
+  // Only what the resume sets: unstyled contacts keep Word's own size and colours.
+  const contactRun: Partial<IRunOptions> = profile.contactStyle
+    ? headerRun(profile.contactStyle, HEADER_LINE_DEFAULTS.contact.bold)
+    : {};
+  const contactText = (value: string, options: Partial<IRunOptions> = {}) =>
+    text(value, { ...options, ...contactRun });
   const addContact = (child: ParagraphChild) => {
-    if (contacts.length > 0) contacts.push(text('  •  ', { color: 'A8A29E' }));
+    if (contacts.length > 0) contacts.push(text('  •  ', { ...contactRun, color: 'A8A29E' }));
     contacts.push(child);
   };
   const linkRun = (label: string, href: string) =>
     isSafeUrl(href)
-      ? new ExternalHyperlink({ link: href, children: [text(label, { style: 'Hyperlink' })] })
-      : text(label);
+      ? new ExternalHyperlink({
+          link: href,
+          children: [contactText(label, { style: 'Hyperlink' })],
+        })
+      : contactText(label);
   if (profile.email) addContact(linkRun(profile.email, `mailto:${profile.email}`));
-  if (profile.phone) addContact(text(profile.phone));
-  if (profile.location) addContact(text(profile.location));
+  if (profile.phone) addContact(contactText(profile.phone));
+  if (profile.location) addContact(contactText(profile.location));
   if (profile.website)
     addContact(linkRun(profile.website.replace(/^https?:\/\//, ''), profile.website));
   for (const link of profile.links.filter((l) => l.url))
     addContact(linkRun(link.label || link.url, link.url));
   if (contacts.length > 0)
-    children.push(p({ alignment: headerAlignment, spacing: { after: 120 }, children: contacts }));
+    children.push(
+      p({ alignment: lineAlignment('contact'), spacing: { after: 120 }, children: contacts }),
+    );
   children.push(...blocksOf(profile.summaryHtml, ctx));
 
   // Sections.

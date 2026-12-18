@@ -48,6 +48,28 @@ describe('docx export', () => {
     for (const paragraph of paragraphs) expect(paragraph).toContain('<w:jc w:val="center"/>');
   });
 
+  it('applies each header line its own style', async () => {
+    const doc = createResumeFromSample('tech', 'Tech');
+    const styled = {
+      ...doc,
+      profile: {
+        ...doc.profile,
+        nameStyle: { bold: false, italic: true, align: 'end' as const, fontSizePt: 30 },
+        contactStyle: { color: '#123456', fontFamily: 'Lora', align: 'center' as const },
+      },
+    };
+    const { document } = await partsOf(await buildDocx(styled));
+    const [name = '', headline = '', contact = ''] = document.split('<w:p>').slice(1, 4);
+    expect(name).toContain('<w:jc w:val="end"/>');
+    expect(name).toContain('<w:i/>');
+    expect(name).toContain('<w:sz w:val="60"/>');
+    expect(name).not.toMatch(/<w:b\/>/);
+    expect(headline).toContain('<w:jc w:val="start"/>');
+    expect(contact).toContain('<w:jc w:val="center"/>');
+    expect(contact).toContain('<w:color w:val="123456"/>');
+    expect(contact).toContain('Lora');
+  });
+
   it('writes right-to-left paragraphs for a Kurdish resume', async () => {
     const doc = createResumeFromSample('kurdish', 'Kurdish');
     const { document } = await partsOf(await buildDocx(doc));
