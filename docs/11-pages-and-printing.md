@@ -9,6 +9,7 @@ Previous: [Fonts and right-to-left text](10-fonts.md) · Next: [Photos and icons
 - [Smart page breaks](#smart-page-breaks)
 - [Manual page breaks](#manual-page-breaks)
 - [Name and contact alignment](#name-and-contact-alignment)
+  - [Styling the name, headline and contact line](#styling-the-name-headline-and-contact-line)
 - [Colours](#colours)
 - [Page header and footer](#page-header-and-footer)
 - [Print preview and printing](#print-preview-and-printing)
@@ -63,6 +64,15 @@ A break on the first entry of a section is moved before the section heading, so 
 - The choice is stored as _start_, _centre_ or _end_, so it follows the direction: a resume aligned to the right in RTL moves to the left if you switch it to LTR. The menu always names the side you will see.
 - A resume that never set it keeps the old behaviour: at the start, or centred under a centred photo. With a photo at the start or end, the text is aligned in the space beside the photo.
 - It applies to the preview, printing, every page export, **Word** and **InDesign**.
+
+### Styling the name, headline and contact line
+
+**Profile → Text style: name, headline and contact details** styles each of the three lines on its own: **font**, **size** in points, **colour**, **alignment**, **bold** and **italic**.
+
+- Anything left unset keeps the default look: the page font, sizes that follow **Text size**, the accent colour for the headline, a bold name, and the alignment from **Page setup**. **Reset to default** clears a line.
+- A line's own alignment overrides **Name and contact alignment** for that line only, so you can, for example, centre the name and keep the contact line at the start.
+- The contact colour applies to the email, phone, location, website and links; the dots between them stay grey.
+- Word gets every setting. InDesign gets the font, size, weight, italics and alignment; like the rest of the InDesign export, it leaves colours to your InDesign styles.
 
 ## Colours
 

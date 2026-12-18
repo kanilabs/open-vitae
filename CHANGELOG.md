@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-17
+
+### Added
+
+- **Profile → Text style** sets the font, size, colour, alignment, bold and italic of the name, the headline and the contact line, each on its own. Unset choices keep the current look, so existing resumes don't change. The styles apply to the preview, printing, every page export and Word; InDesign gets everything except colours.
+
 ## [1.2.0] - 2026-12-17
 
 ### Added
@@ -87,7 +93,8 @@ The first release of Open Vitae: a private resume builder that runs entirely in 
 - A landing page and the app on GitHub Pages, and GitHub releases with the built app, the AI skill and checksums.
 - Documentation for users, self-hosters and contributors, and a logo that joins the chin chevron of deq with Roj, the sun of the flag of Kurdistan.
 
-[Unreleased]: https://github.com/kanilabs/open-vitae/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/kanilabs/open-vitae/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/kanilabs/open-vitae/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/kanilabs/open-vitae/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/kanilabs/open-vitae/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/kanilabs/open-vitae/releases/tag/v1.0.0
