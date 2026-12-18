@@ -298,10 +298,16 @@ main > section {
 
 .gallery .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.55fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0.55fr);
   gap: 1.5rem;
   align-items: start;
   margin-top: 2rem;
+}
+
+/* Four landscape shots in two rows, the phone beside them. */
+.gallery .grid .phone {
+  grid-column: 3;
+  grid-row: 1 / span 2;
 }
 
 .languages {
@@ -388,7 +394,9 @@ footer p:last-child {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .gallery .phone {
+  .gallery .grid .phone {
+    grid-column: auto;
+    grid-row: auto;
     max-width: 220px;
   }
 
